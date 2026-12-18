@@ -1,0 +1,12 @@
+{
+  "operation": {
+    "operationId": "example-01",
+    "network": "example-evm",
+    "txHash": null,
+    "attemptedAtMs": 1767225600000
+  },
+  "receipts": [],
+  "asOfMs": 1767225628000,
+  "requiredConfirmations": 3,
+  "maxAgeMs": 30000
+}

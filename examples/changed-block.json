@@ -1,0 +1,33 @@
+{
+  "operation": {
+    "operationId": "example-01",
+    "network": "example-evm",
+    "txHash": "0xabababababababababababababababababababababababababababababababab",
+    "attemptedAtMs": 1767225600000
+  },
+  "receipts": [
+    {
+      "operationId": "example-01",
+      "network": "example-evm",
+      "txHash": "0xabababababababababababababababababababababababababababababababab",
+      "observedAtMs": 1767225624000,
+      "status": "included",
+      "blockNumber": 12345,
+      "blockHash": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+      "confirmations": 2
+    },
+    {
+      "operationId": "example-01",
+      "network": "example-evm",
+      "txHash": "0xabababababababababababababababababababababababababababababababab",
+      "observedAtMs": 1767225626000,
+      "status": "included",
+      "blockNumber": 12345,
+      "blockHash": "0xefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+      "confirmations": 2
+    }
+  ],
+  "asOfMs": 1767225628000,
+  "requiredConfirmations": 3,
+  "maxAgeMs": 30000
+}
