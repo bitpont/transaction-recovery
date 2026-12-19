@@ -10,9 +10,9 @@ It runs on Node.js 24+ with no dependencies.
 
 ## Use with Bitpont
 
-[Integrate settlement updates ↗](https://www.bitpont.com/business/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery&utm_content=partner) · [Access and request limits](https://www.bitpont.com/developers/free-access/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery)
+[Check the original operation on Bitpont](https://www.bitpont.com/developers/agent-recovery/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery#next-action) before trying again. Use the original workspace and request or execution ID. Keep the workspace secret out of messages and links. For a Jupiter or KyberSwap trade, [verify the receipt and fee](https://www.bitpont.com/help/ai-agents/verified-swap-receipts/).
 
-Connect your application to Bitpont’s settlement workflows. Store the original request identity for reconciliation.
+[Integrate settlement updates ↗](https://www.bitpont.com/business/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery&utm_content=partner) · [Access and request limits](https://www.bitpont.com/developers/free-access/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery)
 
 The local analysis is free. [Route and network fees](https://www.bitpont.com/fees/) can apply when you transact. The links include this project’s campaign name and carry no receipt or wallet data.
 
