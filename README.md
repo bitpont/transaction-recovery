@@ -1,94 +1,38 @@
 # Bitpont Transaction Recovery
 
-A connection drops after an EVM submission. Which transaction should the
-application check, and how much can the latest receipt establish?
+[Resume an interrupted Bitpont operation](https://www.bitpont.com/developers/agent-recovery/#next-action) in the private workspace that created it. A timeout leaves the outcome uncertain. Check the original ticket before considering another submission.
 
-Reconcile a saved operation and its receipt history locally. Every report
-retains the original identity, gives a next step and sets `resubmit` to
-`false`. This library has no wallet, network, signing or submission code.
-It runs on Node.js 24+ with no dependencies.
+## Inspect the recovery tool without disclosing a ticket
 
-## Use with Bitpont
+[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp`. If your client supports `mcpServers`, merge the [Bitpont entry](examples/client.json) once. Leave credentials out of the file. Keep manual approval enabled.
 
-[Check the original operation on Bitpont](https://www.bitpont.com/developers/agent-recovery/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery#next-action) before trying again. Use the original workspace and request or execution ID. Keep the workspace secret out of messages and links. For a Jupiter or KyberSwap trade, [verify the receipt and fee](https://www.bitpont.com/help/ai-agents/verified-swap-receipts/).
+Pass these arguments to `bitpont_getTool` only. Keep `bitpont_callTool` disabled during discovery. This request sends only the tool name.
 
-[Integrate settlement updates ↗](https://www.bitpont.com/business/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery&utm_content=partner) · [Access and request limits](https://www.bitpont.com/developers/free-access/?utm_source=github&utm_medium=readme&utm_campaign=transaction-recovery)
-
-The local analysis is free. [Route and network fees](https://www.bitpont.com/fees/) can apply when you transact. The links include this project’s campaign name and carry no receipt or wallet data.
-
-## Replay three interrupted operations
-
-From the repository root, run these synthetic examples.
-
-```sh
-node cli.mjs examples/interrupted.json
-node cli.mjs examples/missing-hash.json
-node cli.mjs examples/changed-block.json
-node --test
+```json
+{
+  "name": "bitpont_executionNext"
+}
 ```
 
-| Example | Report | What to check next |
-| --- | --- | --- |
-| [Interrupted](examples/interrupted.json) | `confirming` | Two of three requested confirmations were observed. Check the original hash again. |
-| [Missing hash](examples/missing-hash.json) | `missing-hash` | Locate the original hash in the wallet or submission journal. |
-| [Changed block](examples/changed-block.json) | `review` | The same hash appeared in two different blocks. Verify the history before relying on either receipt. |
+Confirm that `bitpont_executionNext` is hosted and read-only with scope `positions:read`. Its input schema uses `oneOf` for the two identifiers. Stop if that contract differs or if Bitpont is unavailable. A schema lookup cannot recover a receipt.
 
-The CLI accepts a JSON file or `-` for standard input. Exit code 0 means the
-report was produced. Check its `state` before using it. Invalid input exits
-with code 1.
+## Check the original ticket privately
 
-## Use the library
+1. Follow the [recovery guide](https://www.bitpont.com/developers/agent-recovery/#next-action) in the original trusted application. Keep the workspace secret, wallet data and receipts out of chat, URLs, GitHub and shared configuration.
+2. Supply exactly one original UUID. Use `requestId` if the preparation response was lost, or `executionId` if you retained the ticket. A transaction hash cannot replace either identifier. If neither is available, locate the original record first.
+3. Review the result before taking any other action. `data.submitted: false` describes this check. The original transaction may already have reached the network. A suggested `next` step grants no authority to run it.
 
-```js
-import { reconcileTransaction } from "./index.mjs";
-import input from "./examples/interrupted.json" with { type: "json" };
+| Reported stage | What to verify |
+| --- | --- |
+| `not-found` or `submission-unknown` | Recheck the workspace and original identifier. Avoid resubmission while the outcome is uncertain. |
+| `chain-included` or `chain-confirmed` | Match the transaction and look for the protocol result. Chain inclusion alone cannot prove a fill. |
+| `partial-fill` | Compare the filled and remaining amounts against the same order. |
+| `delivery-pending` or `refund-reported` | Verify the corresponding credit on the receiving or source network. |
 
-const report = reconcileTransaction(input);
-console.log(report.state, report.nextStep, report.resubmit);
-// confirming check-original-hash false
-```
+A recovery check submits no trade. A quoted [fee](https://www.bitpont.com/fees/) cannot prove collection. Review the [original receipt](https://www.bitpont.com/help/ai-agents/verified-swap-receipts/) for a supported swap and leave missing evidence unresolved.
 
-## Build a local journal
+## Moving from version 0.1.0
 
-Use the [TypeScript definitions](index.d.mts) to map your own observations
-into this format. Supply only public transaction metadata. Keep private keys,
-signatures and raw signed payloads out of the journal.
+This branch replaces the journal reader and CLI with hosted recovery guidance. The hosted check needs a Bitpont ticket. It cannot reconcile an arbitrary EVM journal. Keep old journals private and never substitute a local `operationId` for a Bitpont UUID. The earlier release and its license remain unchanged.
 
-1. Save the original `operationId`, canonical `network`, `attemptedAtMs` and
-   `txHash`. Use `null` explicitly when the hash is unknown. The library never
-   adopts a receipt as a substitute for the original hash.
-2. For each receipt observation, include the same operation ID, network and
-   transaction hash, plus `observedAtMs` and `status`. Network and operation
-   IDs must match exactly. Transaction and block hashes use 32 bytes of
-   hexadecimal with a `0x` prefix. Reports use lowercase hashes.
-3. For `included` and `reverted`, provide a nonnegative `blockNumber`,
-   `blockHash` and a positive `confirmations` count. Omit those fields for
-   `pending` and `not-found`. Repeated observations never add confirmations.
-4. Choose `requiredConfirmations` and `maxAgeMs` for your use case. Supply an
-   explicit evaluation clock, `asOfMs`. Use Unix milliseconds for timestamps
-   and safe integers for all numeric fields. Observations must fall between
-   the original attempt and the evaluation, inclusive.
-
-## Interpret the report
-
-- **Missing evidence.** `unobserved` means the hash is known but the journal is
-  empty. `not-found` means a lookup did not find it. `pending` records a
-  pending observation. None of these establishes failure.
-- **Conflicting evidence.** `review` includes a machine-readable `reason`.
-  Check for a different identity, changed block, inconsistent result,
-  disappearing transaction, falling confirmation count or contradictory
-  observations at one time. The report withholds `latest` until the conflict
-  is resolved. Conflicts take precedence over age and confirmation count.
-- **Old evidence.** `stale` preserves `latest` and `ageMs` when the last
-  observation is older than `maxAgeMs`. Refresh the original hash.
-- **Mined evidence.** `confirming` retains the observed result until the
-  chosen count is reached. Then `reverted` calls for inspecting the revert
-  and `included` calls for verifying the protocol outcome separately.
-
-The reconciler trusts the supplied observations. It cannot authenticate a
-receipt, prove finality, identify replacement transactions or establish a
-fill or cross-chain delivery. The example thresholds apply only to the fixtures.
-
-[MIT license](LICENSE)
-
-[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
