@@ -4,7 +4,9 @@
 
 ## Inspect the recovery tool without disclosing a ticket
 
-[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp`. If your client supports `mcpServers`, merge the [Bitpont entry](examples/client.json) once. Leave credentials out of the file. Keep manual approval enabled.
+[Connect to Bitpont](https://www.bitpont.com/help/ai-agents/connect-bitpont-mcp/) over Streamable HTTP at `https://www.bitpont.com/api/v1/mcp?catalog=compact`. If your client supports `mcpServers`, merge the [Bitpont entry](examples/client.json) once. Leave credentials out of the file. Keep manual approval enabled.
+
+Keep `?catalog=compact` for this example. It exposes three helpers, including a dispatcher. Allow only `bitpont_getTool` for this example. Changing the catalogue does not restrict permissions.
 
 Pass these arguments to `bitpont_getTool` only. Keep `bitpont_callTool` disabled during discovery. This request sends only the tool name.
 
