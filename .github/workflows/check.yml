@@ -26,7 +26,7 @@ jobs:
           files = subprocess.check_output(["git", "ls-files", "-z"], text=True).split("\0")[:-1]
           assert sorted(files) == ['.gitattributes', '.github/ISSUE_TEMPLATE/bug.md', '.github/workflows/check.yml', '.gitignore', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md', 'SECURITY.md', 'VERSION', 'examples/client.json'], "Review the hosted guide file list"
           assert all(Path(p).is_file() and not Path(p).is_symlink() for p in files)
-          endpoint = "https://www.bitpont.com/api/v1/mcp"
+          endpoint = "https://www.bitpont.com/api/v1/mcp?catalog=compact"
           config = {"mcpServers": {"bitpont": {"url": endpoint}}}
           assert Path("examples/client.json").read_text() == json.dumps(config, indent=2) + "\n"
 
@@ -36,7 +36,8 @@ jobs:
               return result
 
           readme = Path("README.md").read_text()
-          assert endpoint in readme and "Moving from version 0.1.0" in readme
+          assert readme.count(endpoint.split("?")[0]) == 1 and f"`{endpoint}`" in readme, "Use the exact compact URL in the guide"
+          assert "Moving from version 0.1.0" in readme
           assert set(re.findall(r"bitpont_\w+", readme)) == {'bitpont_executionNext', 'bitpont_getTool', 'bitpont_callTool'}
           assert len(re.findall(r"^\s*(?:\x60{3}|~~~)", readme, re.M)) == 2
           example, = re.findall(r"^\x60{3}json\n(.+?)\n\x60{3}$", readme, re.M | re.S)
